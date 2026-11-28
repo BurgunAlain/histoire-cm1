@@ -1,0 +1,7 @@
+Séance 6 — La ville médiévale
+
+Créer le dossier ville-medievale à la racine du dépôt histoire-cm1. Décompresser le ZIP puis importer tous les fichiers contenus dans ville-medievale directement dans le dossier du même nom sur GitHub. Ne pas importer le dossier dans lui-même. Ne pas remplacer le index.html à la racine du dépôt.
+
+URL après publication GitHub Pages : https://burgunalain.github.io/histoire-cm1/ville-medievale/
+
+Les traces PDF sont accessibles à la fin du jeu. La trace classique comprend 15 trous, la trace DYS 6.
