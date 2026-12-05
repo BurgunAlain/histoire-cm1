@@ -1,0 +1,6 @@
+HISTOIRE CM1 — Séances 10 et 11 : Les bâtisseurs de cathédrales
+
+Créer le dossier cathedrales dans le dépôt histoire-cm1. Importer tous les fichiers contenus dans ce dossier puis effectuer le commit.
+Adresse : https://burgunalain.github.io/histoire-cm1/cathedrales/
+
+La première planche de photos est gothique, la deuxième romane (inversion dans S10). La première question Notre-Dame est formulée en siècles, conformément à la trace écrite, plutôt qu’en dates précises. Les deux traces originales sont conservées et réunies. Classique : 15 mots ; DYS : 6 mots choisis.
