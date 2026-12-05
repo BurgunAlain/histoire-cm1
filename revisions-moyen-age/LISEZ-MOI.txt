@@ -1,0 +1,6 @@
+Révisions CM1 — Moyen Âge
+Importer le dossier revisions-moyen-age et tous ses fichiers à la racine du dépôt histoire-cm1.
+URL : https://burgunalain.github.io/histoire-cm1/revisions-moyen-age/
+Six missions indépendantes, 52 questions, entraînement à la rédaction imprimable.
+Les réponses sont sauvegardées dans le navigateur. Une tentative avec erreur ou aide ne peut être validée.
+Sources : séances 4 à 11 et périmètre des évaluations fourni par l’enseignant.
