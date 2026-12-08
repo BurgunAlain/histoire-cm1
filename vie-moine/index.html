@@ -1,35 +1,62 @@
 <!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Jeu d’histoire CM1 sur les lieux de l’abbaye de Cluny et la journée des moines au Moyen Âge.">
-  <title>La journée d’un moine · Histoire CM1</title>
-  <link rel="stylesheet" href="./jeu.css">
-  <script src="./contenu.js" defer></script>
-  <script src="./jeu.js" defer></script>
-</head>
-<body>
-  <main class="shell">
-    <header class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Histoire CM1 <span aria-hidden="true">◆</span> Moyen Âge <span aria-hidden="true">◆</span> Séance 9</p>
-        <h1>La journée<br class="hero-break"> d’un moine</h1>
-        <p>Entre dans l’abbaye de Cluny et découvre la vie des moines au Moyen Âge.</p>
-      </div>
-      <img src="./images/abbaye.webp" alt="" width="893" height="846">
-    </header>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Jeu d’histoire CM1 au Moyen Âge."><title>La journée d’un moine · Histoire CM1</title>
+<link rel="stylesheet" href="./jeu.css"><script src="./contenu.js" defer></script><script src="./jeu.js" defer></script></head><body><main class="shell"><header class="hero"><div class="hero-copy"><p class="eyebrow">Histoire CM1 <span aria-hidden="true">◆</span> Moyen Âge <span aria-hidden="true">◆</span> Séance 9</p><h1>La journée<br class="hero-break"> d’un moine</h1><p>Entre dans l’abbaye de Cluny et découvre la vie des moines au Moyen Âge.</p></div><img src="./images/abbaye.webp" alt="" width="893" height="846"></header><ol id="progress" class="progress" aria-label="Progression"></ol><p class="rule">Pour réussir une mission, trouve toutes les réponses sans erreur, puis clique sur « Vérifier ». Après une erreur, utilise « Recommencer » pour faire une nouvelle tentative.</p><section id="mission" class="board" aria-labelledby="mission-title"></section><noscript><p>Active JavaScript dans ton navigateur pour jouer.</p></noscript><footer class="footer">Histoire CM1 · Séance 9 · La vie quotidienne au Moyen Âge</footer></main><dialog id="zoom" aria-labelledby="zoom-title"><div class="zoom-top"><h2 id="zoom-title">Observer le document</h2><form method="dialog"><button type="submit">Fermer</button></form></div><img id="zoom-image" src="./images/abbaye.webp" alt=""></dialog>
+<!-- MAJ navigation / traces — 2026-12-07 -->
+<script>
+document.addEventListener("DOMContentLoaded",()=>{/* CM1 — navigation de révision et traces indépendantes, 2026-12-07 */
+const CM1 = (()=>{
+  const $=s=>document.querySelector(s), id=s=>document.getElementById(s);
+  const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x};
+  const button=(txt,fn,cls='cm1-btn')=>{let b=el('button',cls,txt);b.type='button';b.addEventListener('click',fn);return b};
+  const stop=()=>{try{if(typeof stopSpeech==='function')stopSpeech();else if(typeof stopAudio==='function')stopAudio();else if(typeof stopRead==='function')stopRead();if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}};
+  const mix=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(b.length>1&&b.every((v,i)=>v===a[i]))b.push(b.shift());return b};
+  const top=()=>window.scrollTo(0,0);
+  const css=`.cm1-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:12px auto;padding:8px;max-width:1180px;list-style:none}.cm1-nav li{display:contents}.cm1-btn,.cm1-nav button{font:700 15px/1.35 Arial,sans-serif;color:#443019;background:#fff8e6;border:2px solid #c9a65a;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;white-space:normal}.cm1-nav button[disabled]{opacity:.48;cursor:default}.cm1-nav button.cm1-done{background:#e5f4e8;border-color:#488557;color:#275b36}.cm1-nav button.cm1-active{outline:3px solid #2675b5;outline-offset:1px}.cm1-trace{max-width:1120px;margin:12px auto;padding:18px;border:2px solid #d2ad60;border-radius:18px;background:linear-gradient(#fffdf5,#fff4d9);color:#3b2a18;box-shadow:0 4px 12px #50301016;font:17px/1.65 Arial,sans-serif;text-align:left}.cm1-trace h2{font:700 clamp(23px,3vw,34px)/1.2 Georgia,serif;text-align:center;margin:8px 0 16px}.cm1-trace h3{font:700 18px/1.3 Arial,sans-serif;margin:12px 0 5px}.cm1-trace p{margin:8px 0;line-height:2.1}.cm1-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:14px 0}.cm1-primary{background:#246ca6;color:#fff;border-color:#195587}.cm1-green{background:#e2f2e5;color:#215e36;border-color:#4b8857}.cm1-trace .cm1-sheet{background:white;border:1px solid #d6bd84;padding:14px;border-radius:12px;margin:12px 0}.cm1-words{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:6px 0}.cm1-token{padding:9px 13px}.cm1-token.cm1-used{background:#eee;color:#777;border-color:#bbb;opacity:.72}.cm1-token.cm1-selected{background:#dcecff;border-color:#2174b7;outline:2px solid #2174b7}.cm1-blank{font:700 16px/1.35 Arial,sans-serif;display:inline-block;vertical-align:baseline;max-width:100%;min-width:5ch;min-height:40px;padding:5px 10px;margin:3px 1px;border:2px dashed #b69a61;background:#fffdf5;color:#372713;border-radius:7px;white-space:normal;overflow-wrap:anywhere;cursor:pointer}.cm1-blank.cm1-filled{border-style:solid}.cm1-blank.cm1-wrong{background:#ffe5e5!important;border-color:#b32323!important;color:#9b1d1d!important}.cm1-blank.cm1-right{background:#e2f3e5!important;border-color:#40844e!important;color:#245b35!important}.cm1-trace button:disabled{cursor:default}.cm1-status{padding:10px;border-radius:9px;background:#fff;border:1px solid #d6bd84;margin:10px 0;font-weight:700}.cm1-status.bad{background:#ffe5e5;color:#982626;border-color:#b32323}.cm1-status.good{background:#e2f3e5;color:#245b35;border-color:#488557}.cm1-read{font-size:15px;min-width:44px;padding:8px}.cm1-reading{outline:3px solid #dbac34;outline-offset:2px}.cm1-review{border:2px solid #488557!important;background:#e5f4e8!important}.cm1-printlink{font-size:15px}.cm1-art{display:block;max-width:min(100%,470px);max-height:210px;object-fit:contain;margin:12px auto;border:1px solid #c9a65a;border-radius:10px}.cm1-versions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.cm1-versions .cm1-btn[aria-pressed=true]{background:#dcecff;border-color:#2675b5}.cm1-legend{text-align:center;font-size:14px;margin:8px 0!important;line-height:1.45!important}.cm1-trace [hidden]{display:none!important}.cm1-nav button:focus-visible,.cm1-trace button:focus-visible{outline:3px solid #246ca6;outline-offset:3px}.cm1-printlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0}.cm1-qtab{cursor:pointer!important}.cm1-review-note{font:700 15px/1.4 Arial,sans-serif;color:#275b36;background:#e5f4e8;border:1px solid #488557;padding:8px;text-align:center;margin:6px auto;border-radius:8px;max-width:1100px}@media(max-width:550px){.cm1-trace{padding:10px;font-size:16px}.cm1-trace .cm1-sheet{padding:8px}.cm1-nav button,.cm1-btn{font-size:14px;padding:9px}.cm1-blank{font-size:15px;max-width:100%}}`;
+  document.head.append(Object.assign(el('style'),{textContent:css}));
+  function nav(root,names,current,unlocked,passed,onOpen,finished=false){root.replaceChildren();root.classList.add('cm1-nav');root.setAttribute('aria-label','Missions');names.forEach((name,i)=>{const p=passed(i),b=button(`${p?'✓':i+1}. ${name}`,()=>onOpen(i),'cm1-btn'+(p?' cm1-done':'')+(i===current?' cm1-active':''));b.disabled=i>unlocked&&!p;b.setAttribute('aria-label',`${name}${p?' — validée, consulter les réponses':''}`);if(i===current)b.setAttribute('aria-current','step');if(root.tagName==='OL'){let li=el('li');li.append(b);root.append(li)}else root.append(b)});if(finished){const b=button('Bilan',()=>onOpen(names.length),'cm1-btn'+(current===names.length?' cm1-active':''));if(root.tagName==='OL'){let li=el('li');li.append(b);root.append(li)}else root.append(b)}}
+  function trace(config,onChange,onFinish){
+    const root=el('div','cm1-trace');let active=null,rounds={};const full=config.parts.map(p=>p.split(/\{([^}]+)\}/g));const tokens=[];full.forEach((p,pi)=>p.forEach((w,i)=>{if(i%2)tokens.push({id:`${pi}:${i}`,w})}));const all=tokens.map(t=>t.id);const reduced=tokens.filter(t=>config.reduced.includes(t.w)).map(t=>t.id);if(all.length!==15||reduced.length!==config.reduced.length||!reduced.length)throw Error('Nombre de trous incorrect : '+config.title+' '+all.length+'/'+reduced.length);
+    const getIds=k=>k===15?all:reduced;
+    function makeRound(k){let ids=getIds(k);return {answers:{},marks:{},error:false,done:false,sel:null,order:mix(ids)}}
+    const keys=[15,reduced.length];for(const k of keys)rounds[k]=makeRound(k);
+    const word=k=>tokens.find(t=>t.id===k)?.w||'';
+    const anyDone=()=>keys.some(k=>rounds[k].done);
+    let reading=null;
+    function read(text,block,b){if(reading===b){stop();block.classList.remove('cm1-reading');reading=null;return}stop();root.querySelectorAll('.cm1-reading').forEach(x=>x.classList.remove('cm1-reading'));if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;let u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.9;let v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;reading=b;block.classList.add('cm1-reading');u.onend=u.onerror=()=>{if(reading===b){block.classList.remove('cm1-reading');reading=null}};speechSynthesis.speak(u)}
+    function listen(text,block){let b=button('🔊',()=>read(text,block,b),'cm1-btn cm1-read');b.setAttribute('aria-label','Écouter');return b}
+    function paperLinks(){let box=el('div','cm1-printlinks');for(const k of keys){let a=el('a','cm1-btn cm1-printlink',`Imprimer — ${k} mots`);a.href=`trace-${k}-mots.pdf`;a.target='_blank';a.rel='noopener';box.append(a)}return box}
+    function render(){stop();reading=null;root.replaceChildren(el('h2','',config.title));let versions=el('div','cm1-versions');for(const k of keys){let b=button(`${k} mots${rounds[k].done?' ✓':''}`,()=>{active=k;render();onChange?.()},'cm1-btn'+(rounds[k].done?' cm1-green':''));b.setAttribute('aria-pressed',String(active===k));versions.append(b)}root.append(versions,el('p','cm1-legend','Choisis le nombre de mots. Tu peux changer de version à tout moment : tes réponses restent conservées.'));
+      if(active===null){root.append(el('p','cm1-legend','Sélectionne 15 mots ou '+reduced.length+' mots pour commencer.'),paperLinks());return}
+      let r=rounds[active],ids=getIds(active),ins=el('div','cm1-status','Sélectionne un mot, puis touche le trou. Pour enlever un mot, touche le trou rempli. Réussis toute la trace sans erreur.');ins.append(' ',listen(ins.textContent,ins));root.append(ins);
+      let bank=el('div','cm1-words');let bankTitle=el('h3','','Mots à replacer');bankTitle.append(' ',listen(r.order.map(word).join('. '),bankTitle));root.append(bankTitle,bank);for(const k of r.order){const used=Object.values(r.answers).includes(k);let b=button(word(k),()=>{r.sel=r.sel===k?null:k;render()},'cm1-btn cm1-token'+(used?' cm1-used':'')+(r.sel===k?' cm1-selected':''));b.disabled=used||r.done;b.setAttribute('aria-pressed',String(r.sel===k));bank.append(b);}
+      let sheet=el('div','cm1-sheet');for(let pi=0;pi<full.length;pi++){if(config.timeline&&pi===5){const t=el('p','cm1-legend','XIe siècle — XIIe siècle — XIIIe siècle — XIVe siècle · Roman (XIe–XIIe) · Gothique (à partir du XIIe)');sheet.append(t)}let p=el('p'),spoken='';if(config.illustrations?.[pi]){let im=el('img','cm1-art');im.src=config.illustrations[pi];im.alt='Illustration du cours';im.style.maxHeight='125px';sheet.append(im)}for(let i=0;i<full[pi].length;i++){let part=full[pi][i],k=`${pi}:${i}`;if(i%2&&ids.includes(k)){let v=r.answers[k],b=button(v?word(v):'…',()=>{if(r.done)return;if(r.sel!==null){r.answers[k]=r.sel;r.sel=null}else delete r.answers[k];delete r.marks[k];render()},'cm1-blank'+(v?' cm1-filled':'')+(r.marks[k]===true?' cm1-right':r.marks[k]===false?' cm1-wrong':''));b.style.minWidth=`min(100%,${Math.max(6,Math.min(part.length+2,24))}ch)`;b.disabled=r.done;b.setAttribute('aria-label',v?`Réponse : ${word(v)}`:'Mot à compléter');p.append(b);spoken+=v?word(v):' mot manquant ';}else{p.append(document.createTextNode(part));spoken+=part}}p.append(' ',listen(spoken,p));sheet.append(p)}root.append(sheet);if(config.image){let im=el('img','cm1-art');im.src=config.image;im.alt=config.title;root.append(im)}
+      let status=el('div','cm1-status'+(r.done?' good':r.error?' bad':''),r.done?'Bravo ! Cette trace est validée. Tu peux consulter tes réponses ou choisir l’autre version.':r.message||'Complète tous les trous, puis clique sur Vérifier.');status.setAttribute('role','status');root.append(status);let controls=el('div','cm1-controls');if(r.done){controls.append(button('Terminer le jeu',()=>{stop();onFinish?.()},'cm1-btn cm1-primary'))}else{controls.append(button('Vérifier',()=>{if(ids.some(k=>!r.answers[k])){r.message='Il reste des trous vides. Cela ne compte pas comme une erreur.';render();return}let groups=config.groups||[];r.marks=Object.fromEntries(ids.map(k=>{let w=word(k),actual=word(r.answers[k]);let group=groups.find(g=>g.includes(w));let allowed=group?ids.filter(x=>group.includes(word(x))).map(word):[w];return [k,allowed.includes(actual)]}));if(Object.values(r.marks).some(x=>!x)){r.error=true;r.message='Les réponses incorrectes sont en rouge. Corrige-les pour comprendre, puis recommence toute cette version pour la valider.'}else if(r.error){r.message='Tout est juste ! Recommence maintenant cette version pour réussir sans erreur.'}else{r.done=true;r.sel=null;r.message='Bravo ! Trace validée.'}render();onChange?.()},'cm1-btn cm1-primary'),button('Recommencer cette version',()=>{rounds[active]=makeRound(active);render();onChange?.()}))}root.append(controls,paperLinks());}
+    function reset(){active=null;for(const k of keys)rounds[k]=makeRound(k);render()}
+    return {root,render,reset,anyDone,keys,paperLinks,rounds:()=>rounds};
+  }
+  function freeze(root,selectors){if(!root)return;root.querySelectorAll(selectors).forEach(b=>{if(!b.hasAttribute('data-cm1-frozen')){b.dataset.cm1Frozen=b.disabled?'was-disabled':'1';if(b.matches('button,input,select,textarea'))b.disabled=true;else b.setAttribute('aria-disabled','true');}if(b.matches('.slot,.relHot,.s1word,.s1img,.eventSlot,.textSlot,.taskSlot,.clueSlot'))b.classList.add('cm1-review')});root.dataset.cm1Locked='1';if(root.dataset.cm1Guard)return;root.dataset.cm1Guard='1';root.addEventListener('click',e=>{if(!root.dataset.cm1Locked)return;if(e.target.closest('[data-speak-text],[data-speak-target],[data-speak-inline],.speakBtn,.miniSpeak'))return;if(e.target.closest(selectors)){e.preventDefault();e.stopImmediatePropagation()}},true)}
+  function thaw(root){delete root.dataset.cm1Locked;root.querySelectorAll('[data-cm1-frozen]').forEach(b=>{if(b.dataset.cm1Frozen==='1')b.disabled=false;delete b.dataset.cm1Frozen;b.removeAttribute('aria-disabled');b.classList.remove('cm1-review')})}
+  return {id,el,button,nav,trace,freeze,thaw,stop,top};
+})();
 
-    <ol id="progress" class="progress" aria-label="Progression"></ol>
-    <p class="rule">Pour réussir une mission, trouve toutes les réponses sans erreur, puis clique sur « Vérifier ». Après une erreur, utilise « Recommencer » pour faire une nouvelle tentative.</p>
-    <section id="mission" class="board" aria-labelledby="mission-title"></section>
-    <noscript><p>Active JavaScript dans ton navigateur pour jouer.</p></noscript>
-    <footer class="footer">Histoire CM1 · Séance 9 · La vie quotidienne au Moyen Âge</footer>
-  </main>
 
-  <dialog id="zoom" aria-labelledby="zoom-title">
-    <div class="zoom-top"><h2 id="zoom-title">Observer le document</h2><form method="dialog"><button type="submit">Fermer</button></form></div>
-    <img id="zoom-image" src="./images/abbaye.webp" alt="">
-  </dialog>
-</body>
-</html>
+(()=>{
+ const {id,nav,trace,stop,top}=CM1,conf={"title": "La journée d’un moine", "parts": ["Au Moyen Âge, les {moines} vivent ensemble dans des monastères ou des {abbayes}, comme à {Cluny}. Ils suivent la règle de {Saint Benoît}.", "Leur journée est rythmée par la {prière}, le {travail} et le {repos}. Ils se lèvent même la nuit pour prier.", "Ils prient dans l’{église}, dorment dans le {dortoir} et mangent en silence au {réfectoire}.", "Dans le {scriptorium}, ils copient les {livres} à la main et les décorent avec des {enluminures}. Ils travaillent aussi dans les {champs}, soignent les {malades} et accueillent les voyageurs et les pauvres."], "reduced": ["Cluny", "prière", "travail", "repos", "scriptorium", "enluminures"], "groups": [["travail", "repos"]], "image": "images/abbaye.webp"};
+ const labels=missions.map(x=>x.shortTitle);const last=labels.length-1;
+ const oldRender=renderMission;const snapshots=new Map();let shown=stage,unlocked=0,finished=false;
+ const traceObj=trace(conf,()=>{if(traceObj.anyDone()){unlocked=last;finished=true}update()},()=>{if(traceObj.anyDone()){finished=true;open(labels.length)}});
+ function passed(i){return i===last?traceObj.anyDone():i===shown?!!attempt?.passed:!!snapshots.get(i)?.attempt?.passed}
+ function update(){if(shown<last&&attempt?.passed)unlocked=Math.max(unlocked,shown+1);nav(progress,labels,shown,unlocked,passed,open,finished)}
+ // Keep actual DOM nodes, not serialized HTML, so their original event listeners survive navigation.
+ function save(){if(shown<0)return;snapshots.set(shown,{nodes:[...board.childNodes],attempt,cls:board.className});if(shown<last&&attempt?.passed)unlocked=Math.max(unlocked,shown+1)}
+ function restore(i){let x=snapshots.get(i);if(!x)return false;attempt=x.attempt;board.className=x.cls;board.replaceChildren(...x.nodes);return true}
+ function open(i){if(i>unlocked&&!passed(i)&&!(i===labels.length&&finished))return;if(i===shown)return;stop();save();stage=i;shown=i;if(i===last){board.classList.remove('finish');board.replaceChildren(traceObj.root);traceObj.render();traceObj.root.querySelector('h2').id='mission-title'}else if(!restore(i))oldRender(true);update();top()}
+ updateProgress=update;
+ paperLinks=()=>traceObj.paperLinks();
+ renderMission=function(focus=false){let target=stage;if(target!==shown){if(target===0&&shown===labels.length){snapshots.clear();traceObj.reset();unlocked=0;finished=false;shown=stage=0;oldRender(focus);update();return}stage=shown;open(target);return}if(target===last){board.classList.remove('finish');board.replaceChildren(traceObj.root);traceObj.render();traceObj.root.querySelector('h2').id='mission-title'}else if(target<labels.length&&attempt?.passed){update();return}else oldRender(focus);update()};
+ update();
+})();
+
+});
+</script>
+</body></html>
