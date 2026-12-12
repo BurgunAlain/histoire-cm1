@@ -285,9 +285,9 @@ const cityOrder=[0,2,1,3,4,7,8,11],codes=[4,7,2,3,0,6,1,5]
 const meta=[
 ['Le lexique','Définir et employer les mots','book','Le message de la gare est brouillé. Retrouve les cinq mots qui manquent.'],
 ['Les six quartiers','Reconnaître les paysages','city','Les photos ont perdu leurs légendes. Identifie les quartiers grâce aux indices visibles.'],
-['Escale à Londres','Enquêter sur la Tamise','clock','Une voyageuse a laissé son carnet à bord. Reconstitue son trajet et repère les contrastes de la capitale.'],
-['Escale au Caire','Comparer deux capitales','pyramid','La caméra du train a enregistré des paysages très différents. Explique ce qui les relie.'],
-['Le planisphère','Localiser 12 métropoles','globe','Les destinations ont disparu de la carte. Rétablis les douze correspondances.'],
+['Escale à Londres','Suivre le trajet d’Elsa','clock','Une voyageuse a laissé son carnet à bord. Reconstitue son trajet et repère les contrastes de la capitale.'],
+['Escale au Caire','Comparer deux capitales','pyramid','La caméra du train a enregistré plusieurs paysages. Explique ce qui les relie.'],
+['Le planisphère','Situer 12 villes','globe','Les destinations ont disparu de la carte. Rétablis les douze correspondances.'],
 ['La ville en mouvement','Habitants, activités et chiffres','train','Les compteurs de voyageurs sont déréglés. Reconstitue les chiffres et les flux de la métropole.'],
 ['La ville sous tension','Expliquer les quatre défis','warn','Le poste de contrôle reçoit des alertes. Identifie les causes et les conséquences de chaque problème.'],
 ['La ville de demain','Proposer des solutions','leaf','Le conseil de la ville attend ton plan. Choisis des aménagements et défends tes choix.']]
@@ -305,53 +305,99 @@ const txt=(p,a,e,img)=>({type:'txt',p,a:a.split('|'),e,img})
 const pick=(p,a,bad,e,img,doc)=>({type:'pick',p,a:a.split('|'),bad:bad.split('|'),e,img,doc})
 const write=(p,e,criteria,img,word)=>({type:'write',p,e,criteria:criteria.split('|'),img,word})
 const sort=(p,c,rows,e)=>({type:'sort',p,c:c.split('|'),rows:rows.map(x=>[x.slice(1),+x[0]]),e})
-function useWord(i){
-let [w,d,ex,alt,img]=lex[i]
-return write('Emploie « '+w+' » dans une phrase qui montre que tu comprends ce mot.',ex,'J’ai utilisé le mot demandé dans une phrase complète.|Ma phrase illustre cette définition. '+d,img,i)}
-const fields=lex.map(([w,d,ex,alt,img],i)=>txt(i<5?d:'Quel espace de la métropole reconnais-tu sur cette photo ?',w+(alt?'|'+alt:''),d+' '+ex,img))
+const clues=[
+'Une très grande ville concentre des emplois, des services et des activités qui attirent des personnes venues de loin. Quel nom lui donne-t-on ?',
+'Quel adjectif signifie « qui se rapporte à la ville » ?',
+'Quel adjectif signifie « qui se rapporte à la campagne » ?',
+'À Londres, des personnes venues de nombreux pays vivent ensemble. Quel adjectif du cours décrit cette diversité des origines et des cultures ?',
+'Des familles quittent la campagne pour s’installer durablement en ville. Comment nomme-t-on ce déplacement de population ?']
+const scenarios=[
+'Des millions de personnes vivent ici. Des entreprises, des universités et de grands musées attirent chaque jour de nouveaux visiteurs. De quel type de ville s’agit-il ?',
+'Lina traverse une avenue bordée d’immeubles, de boutiques et de stations de métro. Quel adjectif décrit ce paysage ?',
+'Noé aperçoit des fermes, des pâturages et de petits villages entourés de champs. Quel adjectif décrit cet espace ?',
+'Les voisins de Samira viennent de plusieurs continents. Dans son immeuble, on parle huit langues. Quel adjectif pourrait décrire sa ville ?',
+'Une famille quitte définitivement sa ferme pour vivre près des usines de la grande ville voisine. Quel phénomène ce récit illustre-t-il ?',
+'Le tram s’arrête au cœur de la ville, entre une place ancienne, des monuments et des boutiques. Quel espace reconnais-tu ?',
+'Au bord de la voie ferrée, des familles habitent des abris fragiles faits de planches et de tôles récupérées. Comment appelle-t-on cet ensemble d’habitations ?',
+'Le matin, des milliers de salariés entrent dans de grandes tours où se trouvent les sièges de banques et de sociétés. Où arrivent-ils ?',
+'À la sortie de la ville, un hypermarché et plusieurs grandes enseignes se partagent un immense parking. Comment nomme-t-on cet ensemble ?',
+'Dans cette rue, chaque famille occupe sa propre maison entourée d’un jardin. De quel type de quartier s’agit-il ?',
+'Un gardien vérifie qui entre dans un ensemble de logements entouré de murs. Les familles qui y vivent sont aisées. Quel est le nom complet de cet espace ?']
+function useWord(i,full=false){
+ let [w,d,ex]=lex[i]
+ const prompt=scenarios[i]+(full?' Retrouve le terme, définis-le et utilise-le dans une nouvelle phrase.':' Retrouve le terme du cours et emploie-le dans une phrase de ton invention.')
+ return write(prompt,cap(w)+' — '+d+' '+ex,'J’ai retrouvé le bon terme.'+(full?'|Ma définition reprend les idées essentielles.':'')+'|Je l’ai employé dans une phrase complète qui en montre le sens.',null,i)
+}
+const fields=lex.map(([w,d,ex,alt,img],i)=>txt(i<5?clues[i]:'Quel espace de la ville reconnais-tu sur cette photo ? Donne son nom précis.',w+(alt?'|'+alt:''),d+' '+ex,img))
 const tasks=[
 [...fields.slice(0,5),
-pick('Quelle famille illustre l’exode rural ?','Celle qui quitte son village pour vivre durablement en ville.','Celle qui prend le train chaque matin et revient au village le soir.|Celle qui passe ses vacances en ville.|Celle qui quitte la ville pour habiter à la campagne.','Le sens du déplacement et sa durée comptent tous les deux.'),
-write('Définis une métropole avec tes mots. Explique ensuite pourquoi elle attire des habitants.','Une métropole est une grande ville très peuplée qui concentre de nombreuses activités. Les emplois et les universités y attirent des travailleurs et des étudiants.','J’ai parlé d’une ville très peuplée.|J’ai précisé qu’elle concentre des activités.|J’ai expliqué son attrait avec un exemple.'),
+pick('Quel exemple montre un changement durable de lieu de vie qui contribue à la croissance des villes ?','Celle qui quitte son village pour vivre durablement en ville.','Celle qui prend le train chaque matin et revient au village le soir.|Celle qui passe ses vacances en ville.|Celle qui quitte la ville pour habiter à la campagne.','Le sens du déplacement et sa durée comptent tous les deux.'),
+write('Londres et Le Caire font partie de la même catégorie de grandes villes. Donne le nom de cette catégorie, définis-la et explique ce qui attire de nouveaux habitants.','Une métropole est une grande ville très peuplée qui concentre de nombreuses activités. Les emplois et les universités y attirent des travailleurs et des étudiants.','J’ai nommé la catégorie et parlé d’une ville très peuplée.|J’ai précisé qu’elle concentre des activités.|J’ai expliqué son attrait avec un exemple.'),
 useWord(3),useWord(4)],
 [...fields.slice(5),
 sort('Associe les observations de terrain aux espaces correspondants.',lex.slice(5).map(x=>cap(x[0])).join('|'),['3De grandes enseignes entourent un vaste parking.','1Des abris sont faits de planches et de tôles récupérées.','4Chaque maison possède son jardin.','0Des façades anciennes longent une rue commerçante animée au cœur de la ville.','5Un gardien contrôle l’accès aux logements.','2Des entreprises occupent de hautes tours de bureaux.'],'Cherche d’abord la fonction dominante du lieu, puis un détail distinctif.'),
 write('Décris ces deux photos. Nomme les deux espaces et justifie chaque réponse par un détail visible.','Sur la photo A, les tours de bureaux forment un quartier d’affaires. Sur la photo B, les maisons individuelles entourées de jardins forment un quartier pavillonnaire.','J’ai nommé les deux quartiers.|J’ai cité les tours sur A et les maisons ou jardins sur B.|J’ai rédigé des phrases complètes.',['city','pav']),useWord(6)],
-[txt('Quel fleuve ce pont londonien franchit-il ?','Tamise|la Tamise|Thames','Tower Bridge est un pont basculant sur la Tamise.','pont'),
-write('Situe Londres en une phrase en donnant au moins trois repères géographiques.','Londres se situe en Europe, au sud-est de l’Angleterre, au Royaume-Uni, sur la Tamise.','J’ai nommé le Royaume-Uni et l’Europe.|J’ai ajouté le fleuve ou la position dans l’Angleterre.'),
+[txt('Quel fleuve traverse Londres et passe sous ce pont ?','Tamise|la Tamise|Thames','Tower Bridge est un pont basculant sur la Tamise.','pont'),
+write('Situe Londres en une phrase en donnant au moins trois repères géographiques.','Londres se situe en Europe, au Royaume-Uni, dans le sud-est de l’Angleterre.','J’ai nommé le Royaume-Uni et l’Europe.|J’ai donné un troisième repère géographique pertinent.'),
 {type:'order',p:'Elsa rejoint Canary Wharf depuis St Albans. Remets ses déplacements dans l’ordre.',a:['Marche','Train','Métro'],e:'Son trajet dure 1 h 30. Le temps de déplacement est une contrainte.'},
-pick('Quelles sont les deux autres contraintes citées par Elsa ?','Le prix des logements|Le coût des transports','L’absence de métro|Le manque de musées|L’absence de commerces','Elsa trouve très chers le logement et les transports.'),
-sort('Retrouve les lieux du carnet de voyage.','Piccadilly Circus|Walworth|La City|Tate Modern|Westminster',['2Je travaille dans une tour du quartier d’affaires.','4Je visite le palais où siège le Parlement.','1Je rentre chez moi dans une rue bordée de logements, sur la photo B.','3Je découvre des œuvres d’art moderne dans une ancienne centrale.','0Je fais des achats au centre, sous de grandes publicités, sur la photo A.'],'La fonction d’un quartier se repère grâce aux bâtiments et aux activités des habitants.'),
-pick('Quelles données du texte permettent de montrer à la fois la richesse et la pauvreté ?','28 % des habitants sont pauvres.|Un Londonien sur 35 possède plus d’un million de dollars.','35 % des habitants sont pauvres.|28 % des habitants possèdent un million de dollars.','Distingue bien les deux proportions. Ce sont les données du texte de 2015.',null,'D’après le document de 2015, 28 % des Londoniens vivent dans la pauvreté. Un habitant sur 35 possède plus d’un million de dollars. Les bureaux de grandes banques sont proches de quartiers très pauvres.'),
-write('Un visiteur affirme que tous les Londoniens vivent de la même façon. Réponds-lui avec deux exemples précis.','À Londres, certains habitants sont millionnaires alors que d’autres vivent dans la pauvreté. À Canary Wharf, les tours des banques sont proches de quartiers défavorisés.','J’ai montré un contraste entre deux situations.|J’ai utilisé deux exemples précis ou deux chiffres du document.')],
-[txt('Quel est le nom du fleuve visible au premier plan ?','Nil|le Nil','Le Nil traverse la métropole du Caire.','nil'),
+pick('D’après le témoignage d’Elsa, quelles sont les deux dépenses particulièrement élevées à Londres ?','Le prix des logements|Le coût des transports','Le prix des billets de spectacle|Le coût des courses alimentaires|Les frais de scolarité','Elsa trouve très chers le logement et les transports.'),
+sort('Retrouve les lieux du carnet de voyage.','Piccadilly Circus|Walworth|La City|Tate Modern|Westminster',['2Je travaille dans une tour de bureaux qui domine les toits de Londres.','4Je visite le palais où siège le Parlement.','1Je rentre chez moi dans une rue bordée de logements, sur la photo B.','3Je découvre des œuvres d’art moderne dans une ancienne centrale.','0Je fais des achats au centre, sous de grandes publicités, sur la photo A.'],'La fonction d’un quartier se repère grâce aux bâtiments et aux activités des habitants.'),
+{type:'pair',p:'Retrouve de mémoire les deux données du document de 2015 sur Londres.',labels:['Quel pourcentage des Londoniens vit dans la pauvreté ?','Un Londonien sur combien possède plus d’un million de dollars ?'],a:['28','35'],e:'Dans le texte de 2015, 28 % des Londoniens sont pauvres et un Londonien sur 35 possède plus d’un million de dollars.'},
+write('Compare les conditions de vie de deux groupes de Londoniens. Appuie-toi sur des exemples de quartiers ou de logements, sans utiliser de chiffres.','À Notting Hill, des familles aisées habitent un quartier rénové. Près des tours de Canary Wharf, des familles modestes vivent dans des quartiers défavorisés.','J’ai montré un contraste entre deux situations.|J’ai utilisé deux exemples précis de lieux ou de logements.')],
+[txt('Quel fleuve traverse Le Caire sur cette photo ?','Nil|le Nil','Le Nil traverse la métropole du Caire.','nil'),
 write('Situe Le Caire. Décris ensuite ce que tu vois au premier plan et à l’arrière-plan.','Le Caire est la capitale de l’Égypte, au nord-est de l’Afrique. Des habitations occupent le premier plan. À l’arrière-plan, les pyramides de Gizeh dominent les maisons.','J’ai nommé l’Égypte et le nord-est de l’Afrique.|J’ai distingué les habitations et les pyramides en utilisant les deux plans.','giz'),
 sort('Dans le tableau du cahier, quelle fonction correspond à chaque indice ?','Politique|Culturelle|Économique',['1Les pyramides de Gizeh et les musées','2Les ateliers et les usines','0L’administration nationale','1Les universités','2Les commerces et les sièges d’entreprises','0Les ministères et leurs fonctionnaires'],'Le pouvoir politique administre le pays. La culture comprend ici le patrimoine et les études. L’économie regroupe notamment la production, les services et le commerce.'),
 pick('Quels indices sont directement visibles dans cette rue ?','Une chaussée encombrée de véhicules|Des commerces en bord de rue','Des bureaux de banques à chaque étage|Un revenu identique pour tous les passants|Des champs cultivés','On peut décrire la circulation et les façades. Une photographie ne donne pas les revenus des passants.','rue'),
 pick('D’après le cahier, quelles difficultés peuvent rencontrer des familles de la « cité des morts » ?','Un accès difficile à l’eau et aux sanitaires|Un accès difficile à l’électricité','Trop de jardins privatifs|Le coût de l’entretien de la piscine collective','Certains Cairotes vivent sur des toits ou dans des cimetières. Les équipements essentiels y manquent parfois.','cite'),
-write('Compare la « cité des morts » (A) et la résidence sécurisée (B). Quelle situation cette comparaison révèle-t-elle ?','Sur la photo A, des habitations modestes sont très serrées. Sur la photo B, des immeubles entourent une piscine dans une résidence fermée. Ces conditions de logement révèlent de fortes inégalités sociales.','J’ai décrit un élément visible sur chaque image.|J’ai relié ces différences de logement aux inégalités de richesse.',['cite','residence']),
+write('Observe ces deux photos du Caire. Compare les logements et les équipements visibles. Que révèlent ces différences sur la vie des habitants ?','Sur la photo A, des habitations modestes sont très serrées. Sur la photo B, des immeubles entourent une piscine dans une résidence fermée. Ces conditions de logement révèlent de fortes inégalités sociales.','J’ai décrit un élément visible sur chaque image.|J’ai relié ces différences de logement aux inégalités de richesse.',['cite','residence']),
 write('Trouve trois points communs entre Londres et Le Caire. Donne aussi une différence géographique.','Toutes deux sont des capitales très peuplées avec des quartiers d’affaires et de fortes inégalités. Londres, en Europe, est traversée par la Tamise. Le Caire, en Afrique, est traversé par le Nil.','J’ai donné trois ressemblances précises.|J’ai distingué les continents, les pays ou les fleuves des deux villes.')],
 cities.map(([name,country,e],i)=>({type:'map',p:'Place '+name+' sur le planisphère.',i,e:name+' · '+country+'. '+e})),
 [txt('D’après le cahier, plus de quel pourcentage de la population mondiale vit en ville ? Écris le nombre.','58|58 %|58 pour cent|plus de 58 %','Le cahier indique plus de 58 %. Il y a donc davantage d’urbains que de ruraux.'),
 txt('Combien de millions d’habitants compte l’agglomération de Londres dans la leçon ?','14|14 millions|14 000 000|14 millions d’habitants|14 million','Le chiffre à retenir pour Londres est de 14 millions d’habitants.'),
-txt('Et pour l’agglomération du Caire, combien de millions dans le cahier ?','24|24 millions|24 000 000|24 millions d’habitants|24 million','Le chiffre à retenir pour Le Caire est de 24 millions, soit 10 millions de plus que Londres.'),
+txt('D’après la leçon, combien de millions d’habitants compte l’agglomération du Caire ?','24|24 millions|24 000 000|24 millions d’habitants|24 million','Le chiffre à retenir pour Le Caire est de 24 millions d’habitants.'),
 sort('Quel rôle chaque personne joue-t-elle dans ce récit ?','Résident|Travailleur venu d’ailleurs|Touriste',['2Eva passe trois jours à Londres pour visiter ses musées.','0Adam habite toute l’année au Caire.','1Samir quitte son village pour travailler en ville et rentre chez lui chaque soir.'],'Résider, travailler et visiter sont trois façons de fréquenter une métropole.'),
-pick('Qu’est-ce qui peut attirer de nouveaux habitants dans une métropole ?','Des emplois variés|Des universités|Des services de santé spécialisés','Des embouteillages quotidiens|Des loyers très élevés','Les activités et les services attirent des populations variées.'),
-sort('Le réseau a mélangé deux échelles de déplacement. Trie les trajets.','Dans la métropole|Entre les métropoles',['1Prendre le train de Londres à Paris par le tunnel sous la Manche.','0Aller à vélo de la maison au collège du quartier.','1Voler d’un aéroport de Londres à celui du Caire.','0Prendre le métro de son quartier au centre-ville.'],'C’est la destination qui détermine l’échelle. Un train peut servir aux deux types de trajets.'),
-write('Comment la population de nombreuses métropoles évolue-t-elle ? Explique un mécanisme de cette évolution et cite deux continents concernés.','La population de nombreuses métropoles augmente, notamment en Afrique et en Asie. L’exode rural y contribue quand des familles quittent la campagne pour vivre durablement en ville.','J’ai indiqué une augmentation.|J’ai expliqué le déplacement des campagnes vers les villes et sa durée.|J’ai cité l’Afrique et l’Asie.'),
+pick('Qu’est-ce qui peut attirer de nouveaux habitants dans une grande ville ?','Des emplois variés|Des universités|Des services de santé spécialisés','Des embouteillages quotidiens|Des loyers très élevés','Les activités et les services attirent des populations variées.'),
+sort('Le réseau a mélangé deux échelles de déplacement. Trie les trajets.','Dans une même ville et ses environs|Entre deux grandes villes',['1Prendre le train de Londres à Paris par le tunnel sous la Manche.','0Aller à vélo de la maison au collège du quartier.','1Voler d’un aéroport de Londres à celui du Caire.','0Prendre le métro de son quartier au musée voisin.'],'C’est la destination qui détermine l’échelle. Un train peut servir aux deux types de trajets.'),
+write('Comment la population de nombreuses grandes villes évolue-t-elle ? Explique un mécanisme de cette évolution et cite deux continents concernés.','La population de nombreuses métropoles augmente, notamment en Afrique et en Asie. L’exode rural y contribue quand des familles quittent la campagne pour vivre durablement en ville.','J’ai indiqué une augmentation.|J’ai expliqué le déplacement des campagnes vers les villes et sa durée.|J’ai cité l’Afrique et l’Asie.'),
 write('Donne trois façons de circuler dans une métropole et trois équipements qui relient les métropoles entre elles.','Dans une métropole, on circule à pied, en bus ou en métro. Les gares, les ports, les autoroutes et les aéroports relient les métropoles entre elles.','J’ai cité trois modes de déplacement locaux.|J’ai cité au moins trois équipements reliant les villes.')],
-[sort('Classe les alertes dans les quatre branches de la carte mentale.','Pollution|Inégalités|Étalement urbain|Transports',['2Des pavillons remplacent les champs en périphérie.','1Un bidonville côtoie une résidence luxueuse.','0Une usine rejette des déchets dans une rivière.','3Aux heures de pointe, les axes routiers sont saturés.','1Des familles n’ont pas accès à l’eau courante, d’autres disposent de piscines privées.','2Un marais disparaît sous un nouveau centre commercial.'],'Chaque alerte doit rejoindre le thème qu’elle décrit directement.'),
-{type:'order',p:'Reconstitue la chaîne des conséquences de l’étalement urbain.',a:['La ville s’étend sur les campagnes.','Des familles s’installent plus loin du centre.','Le trajet vers leur emploi au centre s’allonge.','Elles passent plus de temps dans les transports.'],e:'L’étalement urbain accroît les distances à parcourir.'},
+[sort('Classe les alertes dans les quatre branches de la carte mentale.','Pollution|Inégalités|Étalement urbain|Transports',['2Des pavillons remplacent les champs en périphérie.','1Des familles vivent sous des tôles à côté de logements de luxe.','0Une usine rejette des déchets dans une rivière.','3Aux heures de pointe, les axes routiers sont saturés.','1Des familles n’ont pas accès à l’eau courante, d’autres disposent de piscines privées.','2Un marais disparaît sous de nouveaux bâtiments.'],'Chaque alerte doit rejoindre le thème qu’elle décrit directement.'),
+{type:'order',p:'Remets ces événements dans l’ordre, de la transformation du paysage à ses effets sur le quotidien.',a:['Des logements sont construits sur d’anciens champs.','Des familles s’installent plus loin du centre.','Le trajet vers leur emploi au centre s’allonge.','Elles passent plus de temps dans les transports.'],e:'L’étalement urbain accroît les distances à parcourir.'},
 sort('Retrouve ce qui est directement pollué.','L’air|L’eau|Les sols',['2Des résidus industriels restent dans la terre.','0Les chaudières et les voitures rejettent des fumées.','1Des eaux usées sont déversées dans le fleuve.'],'Une pollution peut toucher plusieurs milieux. Ici, repère celui qui est nommé.'),
-pick('Deux conséquences directes de l’extension de la ville sur les espaces naturels sont signalées. Lesquelles ?','La perte de terres agricoles|La disparition d’habitats pour les animaux et les plantes','La baisse automatique du prix du métro|La disparition des embouteillages','Les constructions peuvent détruire des champs, des forêts ou des marais et menacer la faune et la flore.'),
-write('Explique comment la circulation peut créer deux problèmes différents dans une métropole. Utilise « parce que » ou « donc ».','Aux heures de pointe, les routes sont saturées, donc les voyageurs perdent du temps. Les moteurs rejettent aussi des gaz qui polluent l’air.','J’ai expliqué deux problèmes distincts, par exemple les retards, les accidents ou la pollution.|J’ai relié chaque problème à sa cause.')],
+pick('Quand la ville s’étend vers la campagne, quels effets peut-on observer sur les terrains qui l’entourent ?','La perte de terres agricoles|La disparition d’habitats pour les animaux et les plantes','L’augmentation des surfaces disponibles pour les agriculteurs|La création de refuges naturels grâce au goudronnage des sols','Les constructions peuvent détruire des champs, des forêts ou des marais et menacer la faune et la flore.'),
+write('Explique comment la circulation peut créer deux problèmes différents dans une grande ville. Utilise « parce que » ou « donc ».','Aux heures de pointe, les routes sont saturées, donc les voyageurs perdent du temps. Les moteurs rejettent aussi des gaz qui polluent l’air.','J’ai expliqué deux problèmes distincts, par exemple les retards, les accidents ou la pollution.|J’ai relié chaque problème à sa cause.')],
 [txt('Une ancienne usine est abandonnée. Quel mot du cours désigne cet espace à réutiliser ?','friche|une friche|friche industrielle|une friche industrielle|friche urbaine|une friche urbaine','Réutiliser une friche permet de construire sans occuper un nouveau champ.'),
 pick('Il faut loger plus de familles sans agrandir la surface de la ville. Quels projets conviennent ?','Rénover une usine abandonnée pour en faire des logements|Construire en hauteur sur un terrain déjà bâti','Construire un lotissement dans un champ|Assécher un marais pour bâtir des maisons','Utiliser les friches ou construire en hauteur limite l’étalement urbain. Certains aménagements peuvent aussi être souterrains.'),
-sort('Chaque projet a un avantage principal. Raccorde-le à son objectif.','Raccourcir les trajets quotidiens|Produire une énergie renouvelable|Favoriser la mixité sociale|Produire des aliments localement',['2Proposer dans le même quartier des logements à des prix variés.','3Cultiver des légumes de saison sur les toits.','0Réunir logements, commerces, emplois et loisirs dans un même quartier.','1Installer des panneaux solaires ou des éoliennes.'],'Mélanger les fonctions rapproche les activités. La mixité sociale concerne les niveaux de richesse des habitants.'),
+sort('Chaque projet a un avantage principal. Raccorde-le à son objectif.','Raccourcir les trajets quotidiens|Produire une énergie renouvelable|Permettre à des familles de revenus différents de vivre ensemble|Produire des aliments localement',['2Proposer dans le même quartier des logements à des prix variés.','3Cultiver des légumes de saison sur les toits.','0Réunir logements, commerces, emplois et loisirs dans un même quartier.','1Installer des panneaux solaires ou des éoliennes.'],'Rapprocher plusieurs activités réduit les distances. Des loyers variés permettent à des ménages de revenus différents de vivre dans le même quartier.'),
 pick('Quelles mesures peuvent limiter la pollution de l’air en ville ?','Développer les transports en commun|Aménager des itinéraires à pied et à vélo|Planter des arbres et préserver les espaces verts','Remplacer le tramway par davantage de voitures individuelles|Éloigner tous les emplois des logements','Les transports moins polluants et la végétation contribuent à améliorer la qualité de l’air.'),
 txt('Comment appelle-t-on la cohabitation dans un même quartier de personnes ayant des niveaux de richesse différents ?','mixité sociale|la mixité sociale','On peut favoriser la mixité sociale en proposant des logements à des prix différents dans le même quartier.'),
 write('Tu présentes la ville de demain. En trois phrases, propose trois solutions à trois problèmes différents et explique leur effet.','Je transforme une friche en logements pour préserver les champs. Je crée une ligne de tramway pour réduire la circulation automobile. Je prévois des logements à différents prix pour favoriser la mixité sociale.','J’ai choisi trois problèmes différents.|J’ai proposé une solution concrète pour chacun.|J’ai expliqué pourquoi chaque solution est utile.')]]
 tasks[2][4].img=['pic','wal']
+
+// Les aides sont indépendantes des modèles de correction.
+const wordHelp=[
+'Cherche un nom féminin. Pense à l’influence de cette ville sur les territoires voisins.',
+'On cherche un adjectif de six lettres. Pense au nom qui désigne les personnes qui habitent en ville.',
+'On cherche un adjectif de cinq lettres. Au pluriel masculin, il se termine par « aux ».',
+'Pense à la diversité des origines. Le mot commence comme « cosmos ».',
+'Il faut deux mots. Le premier désigne un départ collectif.',
+'Pense à la position de ce lieu dans la ville. Le nom s’écrit avec un trait d’union.',
+'Observe les matériaux et la fragilité des constructions. Le mot se termine par « ville ».',
+'Quelle activité se déroule dans les tours ? Le terme compte deux mots reliés par une apostrophe.',
+'Que viennent faire les gens qui se garent ici ? La réponse commence par « zone ».',
+'Cherche l’autre nom d’une maison individuelle, puis forme un adjectif.',
+'Il faut trois mots. Pense à la fonction des bâtiments et au contrôle de l’entrée.']
+const tips=[
+[...wordHelp.slice(0,5),'Vérifie le lieu de départ, la destination et la durée du séjour.','Pense à la taille de la population, puis aux raisons qui pourraient te donner envie de t’y installer.',wordHelp[3],wordHelp[4]],
+[...wordHelp.slice(5),'Demande-toi si les gens viennent y habiter, y travailler ou y faire des achats.','Compare la hauteur des bâtiments et l’espace disponible autour de chacun.',wordHelp[6]],
+['Le nom français du fleuve commence par T.','Pars de la carte du monde puis zoome deux fois pour affiner la localisation.','Imagine le trajet de la maison à la gare, puis du centre de Londres au bureau.','Pense à ce qu’Elsa paie pour vivre quelque part et pour aller travailler.','Observe les façades et les activités. Pour les autres lieux, cherche leur fonction principale.','Pour le premier nombre, pense à un peu plus du quart de la population. Le second se situe entre trente et quarante.','Pense aux lieux qui ont changé après des travaux et aux quartiers voisins des banques.'],
+['Son nom français ne comporte que trois lettres.','Commence par le pays et sa position sur un continent. Regarde ensuite du bas vers le haut de la photo.','Pour chaque lieu, demande-toi si on y dirige, si on y apprend ou si on y produit et vend.','Garde seulement ce que tu pourrais montrer du doigt.','Imagine ce qu’il faut chaque jour pour se laver et éclairer son logement.','Compare la place entre les bâtiments et les aménagements extérieurs.','Examine la fonction de chaque ville, ses activités et les conditions de vie. Termine par une différence de localisation.'],
+cities.map(([,country])=>'Repère d’abord le pays sur la carte ('+country+').'),
+['Il s’agit d’un peu plus de la moitié de la population mondiale.','C’est un nombre compris entre dix et vingt.','C’est un nombre compris entre vingt et trente.','Distingue le lieu de vie, le motif du déplacement et sa durée.','Qu’est-ce qui pourrait convaincre une famille de déménager ?','Imagine le point de départ et la destination. Le véhicule seul ne suffit pas.','Demande-toi si les villes gagnent ou perdent des habitants et d’où certaines familles arrivent.','Distingue les moyens utilisés par une personne et les installations nécessaires pour rejoindre une autre ville.'],
+['Repère ce qui change dans chaque situation. Est-ce le paysage, la qualité du milieu, les conditions de vie ou la durée des trajets ?','Commence par la transformation du paysage. Termine par ce que ressentent les voyageurs.','Imagine où finit chaque rejet.','Imagine le terrain avant, puis après les constructions.','Pense à ce que les conducteurs perdent en chemin et à ce que respirent les passants.'],
+['Le mot recherché commence par F. Pense à un terrain qui n’est plus utilisé.','Imagine les limites actuelles de la ville sur un plan. Quels projets les respectent ?','Pour chaque proposition, demande-toi ce qui change pour les habitants.','Imagine quels déplacements ou quelles émissions seraient évités grâce au projet.','Il s’agit de deux mots. Le premier évoque un mélange.','Pour chaque idée, complète mentalement cette phrase. Je propose… afin de…'],
+wordHelp]
+tasks.push(lex.map((_,i)=>useWord(i,true)))
+tasks.forEach((group,i)=>group.forEach((task,j)=>task.tip=tips[i][j]))
 
 const icons={
 atlas:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM16.5 6.5l-3 7-6 4 3-7Z M12 2v2m0 16v2M2 12h2m16 0h2',
@@ -394,7 +440,7 @@ const all=()=>state.won.length===8,next=()=>state.runs[state.last]&&state.last<8
 function progress(n,d){return '<div class="progress"><i style="width:'+100*n/d+'%"></i></div>'}
 function home(){
 let n=next(),k=state.won.length
-show(`<section class="hero"><div class="copy"><div class="tag">Escape game &nbsp; / &nbsp; Géographie 6ᵉ · Hors ligne</div><h1>Opération <span>Atlas</span></h1><p>${state.escape?'Le métro circule à nouveau ! Rejoue les stations de ton choix ou teste tes connaissances.':'Le dernier métro est bloqué. De Londres au Caire, résous les énigmes des métropoles et récupère les 8 billets pour libérer la rame.'}</p><div class="actions">${state.escape?main('Mon bilan','report()','chart'):all()?main('Ouvrir le coffre','vault()','key'):main(k||Object.keys(state.runs).length?'Reprendre la mission':'Commencer la mission','start('+n+')','play')}</div></div><div class="art">${skyline()}</div></section>
+show(`<section class="hero"><div class="copy"><div class="tag">Escape game &nbsp; / &nbsp; Géographie 6ᵉ · Hors ligne</div><h1>Opération <span>Atlas</span></h1><p>${state.escape?'Le métro circule à nouveau ! Rejoue les stations de ton choix ou teste tes connaissances.':'Le dernier métro est bloqué. De Londres au Caire, résous les énigmes du réseau et récupère les 8 billets pour libérer la rame.'}</p><div class="actions">${state.escape?main('Mon bilan','report()','chart'):all()?main('Ouvrir le coffre','vault()','key'):main(k||Object.keys(state.runs).length?'Reprendre la mission':'Commencer la mission','start('+n+')','play')}</div></div><div class="art">${skyline()}</div></section>
 <div class="heading"><h2>Les 8 stations</h2><div class="bar">${progress(k,8)}<b class="gold">${k} / 8 billets</b></div></div><div class="grid">${meta.map(([t,s,ic],i)=>{let ok=state.won.includes(i),r=state.runs[i];return `<button class="tile ${ok?'done':i===n?'active':''}" onclick="start(${i})"><span class="bar">${ico(ic)}<span class="count">${ok?'✓ Billet '+letter(i):r?'En cours':pad(i+1)}</span></span><b>${t}</b><span class="sub">${s}</span>${r?progress(r.ok,r.total):''}</button>`}).join('')}</div>
 <div class="bar ending"><div class="flex">${ico(all()?'key':'lock')}<b>Le coffre du métro</b></div><div class="slots">${meta.map((_,i)=>'<span>'+(state.won.includes(i)?letter(i):'·')+'</span>').join('')}</div>${all()?main('Décoder','vault()'):btn('Voir mes billets','tickets()','quiet')}</div>
 <div class="actions">${btn('Atelier des 11 mots','start(8)','outline','pen')}${btn('Contrôle blanc','examIntro()','outline','book')}${btn('Mon bilan','report()','outline','chart')}${btn('Fiches à imprimer','memo()','outline','book')}</div>`)}
@@ -406,12 +452,11 @@ const titles=[...meta.map(m=>m[0]),'Atelier des 11 mots','Mes défis à revoir',
 const label=i=>i<8?'Station '+pad(i+1)+' / 08':i===10?'Évaluation':'Entraînement'
 function wrap(i,content){show('<div class="work"><div class="bar">'+btn('Stations','home()','quiet','home')+'<span class="tag">'+label(i)+'</span></div><section class="panel">'+content+'</section></div>')}
 function sheet(i){return (i===4?mapHTML(true):'')+'<div class="notes">'+(i===8?[...notes[0],...notes[1]]:notes[i]).map(([a,b,img])=>'<div class="note '+(img?'flex':'')+'">'+(img?'<img alt="" src="'+images[img]+'">':'')+'<div><b>'+a+'</b><p>'+b+'</p></div></div>').join('')+'</div>'}
-tasks.push(lex.map(([w,d,ex],i)=>write('Définis « '+w+' » avec tes mots. Puis emploie ce terme dans une autre phrase qui donne un exemple.',d+' '+ex,'J’ai donné une définition précise.|J’ai employé le terme dans une phrase complète.|Mon exemple correspond à la définition.',null,i)))
 function start(i,learn=false){
 if(i===9||i===10)return run(i)
 let r=state.runs[i]
 let go=main(r?'Reprendre les défis':learn?'Je suis prêt, cacher la fiche':'Jouer de mémoire','run('+i+')','play')
-wrap(i,`<div class="tag">${tasks[i].length} défis ${state.won.includes(i)?' · Billet déjà gagné':''}</div><h2>${titles[i]}</h2><p class="story">${i===8?'Définis chacun des onze mots de la leçon, puis emploie-le dans une phrase. Compare ensuite tes réponses aux exemples. Cet atelier est facultatif.':meta[i][3]}</p><div class="actions">${learn?'':main('Lire la fiche','start('+i+',true)','book')}${learn||r?go:btn('Jouer de mémoire','run('+i+')')}</div>${learn?sheet(i)+'<div class="actions">'+go+'</div>':'<div class="hint small">La fiche se cache dès le début du jeu. Si tu utilises un indice, la question reviendra pour que tu la réussisses sans aide.</div>'}`)}
+wrap(i,`<div class="tag">${tasks[i].length} défis ${state.won.includes(i)?' · Billet déjà gagné':''}</div><h2>${titles[i]}</h2><p class="story">${i===8?'Pour chaque situation, retrouve le mot, définis-le, puis emploie-le dans une phrase. Compare ensuite tes réponses aux exemples. Cet atelier est facultatif.':meta[i][3]}</p><div class="actions">${learn?'':main('Lire la fiche','start('+i+',true)','book')}${learn||r?go:btn('Jouer de mémoire','run('+i+')')}</div>${learn?sheet(i)+'<div class="actions">'+go+'</div>':'<div class="hint small">La fiche se cache dès le début du jeu. Si tu utilises un indice, la question reviendra pour que tu la réussisses sans aide.</div>'}`)}
 let idx,runData,q,id,choice=[],order=[],optionsList=[],hinted=false,locked=false
 const refs=i=>tasks[i].map((_,j)=>i+'-'+j),get=id=>{let [a,b]=id.split('-');return tasks[a][b]}
 function run(i,ids){
@@ -419,6 +464,8 @@ idx=i
 if(!state.runs[i]){
 let list=ids||refs(i)
 if(i===4||i===8)list=shuffle(list)
+if(i===0)list=[...shuffle(list.slice(0,5)),...list.slice(5)]
+if(i===7)list=['7-0','7-4','7-1','7-3','7-2','7-5']
 if(i===1)list=[...shuffle(list.slice(0,6)),...list.slice(6)]
 state.runs[i]={queue:list,total:list.length,ok:0,retries:[],answers:[]}}
 runData=state.runs[i];if(i<8)state.last=i;save();question()}
@@ -430,13 +477,14 @@ return '<div class="mapframe"><div class="map '+(labels?'large':'')+'" id="world
 function question(){
 locked=false;choice=[];order=[];id=runData.queue[0];q=get(id);hinted=!!runData.hint
 let html='',mode='',test=idx===10
+if(q.type==='pair'){mode='Deux nombres à retrouver';html=q.labels.map((prompt,j)=>'<label class="match">'+prompt+'<input autocomplete="off" inputmode="numeric" id="pair'+j+'" placeholder="Nombre"></label>').join('')}
 if(q.type==='txt'){mode='Réponse courte';html='<input id="text" aria-label="Ta réponse" autocomplete="off" placeholder="Écris ta réponse…" onkeydown="if(event.key===\'Enter\')submitAnswer()"><div class="small">Les accents, les espaces et les majuscules ne comptent pas.</div>'}
 if(q.type==='write'){mode='À toi de rédiger';html='<textarea aria-label="Ton texte" id="text" placeholder="Rédige ta réponse avec tes mots…"></textarea><div class="small">Tu compareras ta réponse à un exemple de correction.</div>'}
 if(q.type==='sort'){mode='Classement';html=q.rows.map(([s],i)=>'<label class="match">'+s+'<select id="r'+i+'"><option value="">Choisir…</option>'+q.c.map((c,j)=>'<option value="'+j+'">'+c+'</option>').join('')+'</select></label>').join('')}
 if(q.type==='order'||q.type==='pick'){let ord=q.type==='order';mode=ord?'Remise en ordre':q.a.length>1?q.a.length+' réponses attendues':'Une réponse attendue';optionsList=shuffle([...q.a,...q.bad||[]]);if(ord&&q.a.join()==optionsList.join())optionsList.reverse()
 html=(ord?'<p class="small">Clique dans l’ordre. Clique à nouveau pour retirer un élément.</p>':'')+'<div class="choices">'+optionsList.map((x,j)=>'<button class="choice" id="c'+j+'" aria-pressed="false" onclick="choose('+j+')"><span class="box"></span>'+x+'</button>').join('')+'</div>'}
 if(q.type==='map'){mode='Sélectionne la pastille reliée au bon point';html=mapHTML()}
-wrap(idx,`<div class="bar"><b>${titles[idx]}</b><span class="sub">${runData.ok} / ${runData.total} ${test?'traités':'validés'}</span></div>${progress(runData.ok,runData.total)}<div class="tag">${runData.retries.includes(id)?'Nouvel essai · ':''}${mode}</div><h3>${q.p}</h3>${q.doc?'<blockquote>'+q.doc+'</blockquote>':''}${photos(q.img)}<div id="inputs">${html}</div><div class="error" id="err" role="alert"></div><div class="actions" id="buttons">${main(test?'Enregistrer':q.type==='write'?'Comparer au modèle':'Valider','submitAnswer()')}${test?btn('Je passe','skipExam()','quiet'):btn('Un indice','hint()','quiet','help')}</div><div class="feedback" aria-live="polite" id="feedback"></div>`)
+wrap(idx,`<div class="bar"><b>${titles[idx]}</b><span class="sub">${runData.ok} / ${runData.total} ${test?'traités':'validés'}</span></div>${progress(runData.ok,runData.total)}<div class="tag">${runData.retries.includes(id)?'Nouvel essai · ':''}${mode}</div><h3>${q.p}</h3>${photos(q.img)}<div id="inputs">${html}</div><div class="error" id="err" role="alert"></div><div class="actions" id="buttons">${main(test?'Enregistrer':q.type==='write'?'Comparer au modèle':'Valider','submitAnswer()')}${test?btn('Je passe','skipExam()','quiet'):btn('Un indice','hint()','quiet','help')}</div><div class="feedback" aria-live="polite" id="feedback"></div>`)
 if(q.type==='txt'&&innerWidth>730)$('text').focus({preventScroll:true})
 }
 function choose(j){if(locked)return
@@ -445,17 +493,22 @@ optionsList.forEach((s,k)=>{let el=$('c'+k),n=choice.indexOf(k);el.classList.tog
 function locate(i){if(locked)return;choice=[i];cities.forEach((_,k)=>$('p'+k).classList.toggle('chosen',k===i))}
 function hint(){
 hinted=true;runData.hint=true;save()
-let s=q.word!==undefined?lex[q.word][1]:q.type==='map'?cities[q.i][1]+' · '+cities[q.i][2]:q.type==='write'?q.criteria.join(' '):q.type==='txt'?'La réponse commence par « '+q.a[0].slice(0,Math.max(1,Math.floor(q.a[0].length/4)))+'… ». '+(q.img?q.e.split('.')[0]+'.':''):q.type==='order'?'Commence par « '+q.a[0]+' ».':q.e
+let s=q.tip
 pop('Indice','<p>'+s+'</p><p class="small">Ce défi reviendra sans aide avant la fin de la station.</p><div class="actions">'+main('Masquer l’indice','closePop()')+'</div>')}
 function solution(t){return t.type==='sort'?t.rows.map(([x,i])=>x+' — '+t.c[i]).join('<br>'):t.type==='order'?t.a.join(' → '):t.type==='pick'?t.a.join(' • '):t.type==='map'?'Point '+(t.i+1):t.type==='txt'?cap(t.a[0]):''}
 let given=''
 function submitAnswer(){if(locked)return;let correct=false
 const fail=s=>$('err').textContent=s
-if(q.type==='txt'||q.type==='write'){
+if(q.type==='pair'){
+const values=q.labels.map((_,j)=>$('pair'+j).value.trim().replace(/\s+/g,'').replace(/%$/,''))
+if(values.some(x=>!/^\d+$/.test(x)))return fail('Écris un nombre dans chaque case.')
+given=values[0]+' % et une personne sur '+values[1]
+correct=values.every((x,j)=>x===q.a[j])
+}else if(q.type==='txt'||q.type==='write'){
 given=$('text').value.trim();if(!given)return fail('Écris ta réponse avant de valider.')
 if(q.type==='write'){
 if(given.split(/\s+/).length<4)return fail('Essaie de rédiger au moins une phrase complète.')
-if(q.word!==undefined&&!fields[q.word].a.some(w=>norm(given).includes(norm(w))))return fail('Pense à employer le mot « '+lex[q.word][0]+' » dans ta phrase.')
+
 }else correct=q.a.some(x=>simple(x)===simple(given))
 }else if(q.type==='sort'){
 let a=q.rows.map((_,j)=>$('r'+j).value)
@@ -470,16 +523,21 @@ document.querySelectorAll('#inputs button,#inputs input,#inputs textarea,#inputs
 if(idx===10){runData.answers.push({id,given,correct});return advance(true)}
 if(q.type==='map'){$('p'+q.i).classList.add('correct');if(!correct)$('p'+choice[0]).classList.add('false')}
 if(q.type==='write'){
+const missingTerm=q.word!==undefined&&!fields[q.word].a.some(w=>norm(given).includes(norm(w)))
+if(missingTerm)return finish(false)
 feedback('<div class="hint"><b>Exemple de réponse</b><p>'+q.e+'</p><p>Compare avec ton texte. Coche ce que tu as réussi.</p>'+q.criteria.map((s,i)=>'<label class="check"><input type="checkbox" class="criteria">'+s+'</label>').join('')+'<div class="actions">'+main('Valider ma comparaison','markSelf()')+btn('Je veux réessayer','finish(false)')+'</div><p class="small">Si un élément manque, tu reprendras ce défi.</p></div>');return}
 finish(correct)}
 function feedback(s){$('feedback').innerHTML=s;$('feedback').scrollIntoView({block:'nearest'})}
-function markSelf(){finish([...document.querySelectorAll('.criteria')].every(e=>e.checked))}
+function markSelf(){
+const hasTerm=q.word===undefined||fields[q.word].a.some(w=>norm(given).includes(norm(w)))
+finish(hasTerm&&[...document.querySelectorAll('.criteria')].every(e=>e.checked))
+}
 function finish(correct){
 let pass=correct&&!hinted
 if(state.first[id]===undefined)state.first[id]=pass
 if(!pass)state.miss[id]=true;else delete state.miss[id]
 save();beep(pass)
-feedback('<div class="hint '+(pass?'ok':'no')+'"><b>'+(pass?(q.type==='write'?'Comparaison validée !':'Bien joué !'):correct?'Bonne réponse avec indice. Tu la retrouveras sans aide.':'À reprendre. Voici la correction.')+'</b>'+(solution(q)&&!correct?'<p>'+solution(q)+'</p>':'')+'<p>'+q.e+'</p><div class="actions">'+main(pass&&runData.queue.length===1?'Terminer':runData.queue.length===1?'Réessayer sans aide':'Continuer','advance('+pass+')')+'</div></div>')}
+feedback('<div class="hint '+(pass?'ok':'no')+'"><b>'+(pass?(q.type==='write'?'Comparaison validée !':'Bien joué !'):correct?'Bonne réponse avec indice. Tu la retrouveras sans aide.':'À reprendre. Voici la correction.')+'</b>'+(solution(q)&&!correct?'<p>'+solution(q)+'</p>':'')+(pass&&q.word!==undefined?'<p>Mot retrouvé et utilisé dans une phrase.</p>':'<p>'+q.e+'</p>')+'<div class="actions">'+main(pass&&runData.queue.length===1?'Terminer':runData.queue.length===1?'Réessayer sans aide':'Continuer','advance('+pass+')')+'</div></div>')}
 function advance(ok){let r=runData;r.queue.shift();r.hint=false;if(ok)r.ok++;else{r.queue.push(id);if(!r.retries.includes(id))r.retries.push(id)}
 if(r.queue.length){save();return question()}
 delete state.runs[idx];if(idx<8&&!state.won.includes(idx))state.won.push(idx)
@@ -492,13 +550,18 @@ let missing=Object.keys(state.miss),seen=Object.keys(state.first)
 wrap(9,'<div class="tag">Carnet de bord</div><h2>Mon bilan</h2><p>'+state.won.length+' billets sur 8 · '+missing.length+' défis à revoir</p><p class="small">Le premier essai compte avant toute aide ou correction. Les phrases rédigées sont autoévaluées. Les résultats du contrôle blanc sont séparés.</p><div class="actions">'+(missing.length||state.runs[9]?main('Revoir mes difficultés','retry()'):'')+btn('Contrôle blanc','examIntro()')+btn('Imprimer','window.print()')+'</div>'+titles.slice(0,9).map((t,i)=>{
 let ids=refs(i),done=ids.filter(k=>seen.includes(k)),mist=ids.filter(k=>missing.includes(k))
 return '<div class="result"><div><b>'+t+'</b><p class="small">'+done.length+' / '+ids.length+' tentés · '+done.filter(k=>state.first[k]).length+' réussis au premier essai'+(mist.length?' · '+mist.length+' à revoir':'')+'</p></div>'+btn(state.runs[i]?'Reprendre':done.length?'Rejouer':'Commencer','start('+i+')')+'</div>'
-}).join('')+(missing.length?'<div class="notes"><b>Mes prochaines révisions</b>'+missing.map(k=>'<div class="note">'+titles[+k.split('-')[0]]+' · '+(get(k).p.startsWith('Quel espace')?cap(get(k).a[0]):get(k).p)+'</div>').join('')+'</div>':'')+'<div class="actions">'+btn('Retour aux stations','home()')+'</div>')}
+}).join('')+(missing.length?'<div class="notes"><b>Mes prochaines révisions</b>'+missing.map(k=>'<div class="note">'+titles[+k.split('-')[0]]+' · '+get(k).p+'</div>').join('')+'</div>':'')+'<div class="actions">'+btn('Retour aux stations','home()')+'</div>')}
 function retry(){if(state.runs[9])return run(9);let list=Object.keys(state.miss);if(list.length)run(9,shuffle(list));else report()}
 function examIntro(){wrap(10,'<div class="tag">Sans aide · 12 défis</div><h2>Contrôle blanc</h2><p>Ferme ton cahier. Tu vas retrouver les huit thèmes dans un ordre mélangé, sans indice et sans correction immédiate. Les deux réponses rédigées seront à comparer toi-même au modèle.</p><div class="actions">'+main(state.runs[10]?'Reprendre le contrôle':'Commencer','takeExam()')+(state.exam?btn('Dernier corrigé','examReport()'):'')+'</div>')}
 function skipExam(){if(locked||idx!==10)return;locked=true;runData.answers.push({id,given:'Sans réponse',correct:false});advance(true)}
 function takeExam(){if(state.runs[10])return run(10)
 const one=a=>shuffle(a)[0]
-run(10,shuffle([one(refs(0).slice(0,5)),one(refs(1).slice(0,6)),one(['2-0','2-2','2-3','2-4']),one(['3-0','3-2','3-3','3-4']),...shuffle(refs(4)).slice(0,2),one(['5-0','5-1','5-2']),one(['5-3','5-4','5-5']),one(refs(6).slice(0,4)),one(refs(7).slice(0,5)),one(['0-6','2-6','3-6','5-6','6-4','7-5']),one(refs(8))]))}
+const word=one(refs(0).slice(0,5)),photo=one(refs(1).slice(0,6))
+const excluded=[Number(word.split('-')[1]),5+Number(photo.split('-')[1])]
+const workshop=one(refs(8).filter((_,j)=>!excluded.includes(j)))
+const challenges=excluded.includes(1)||workshop==='8-1'?['6-1','6-2','6-3']:refs(6).slice(0,4)
+const items=[word,photo,one(['2-0','2-2','2-3','2-4','2-5']),one(['3-0','3-2','3-3','3-4']),...shuffle(refs(4)).slice(0,2),one(['5-0','5-1','5-2']),one(['5-3','5-4','5-5']),one(challenges),one(refs(7).slice(0,5)),one(['2-6','3-6','5-6','6-4','7-5']),workshop]
+run(10,shuffle(items))}
 function examReport(){let a=state.exam,n=a.filter(x=>x.correct).length
 wrap(10,'<div class="tag">Dernier contrôle blanc</div><h2>'+n+' / 10 réponses justes</h2><p>Les deux rédactions sont à évaluer à part. Vérifie chaque critère sous le modèle. La carte corrigée se trouve en bas du bilan.</p><div class="actions">'+btn('Imprimer','window.print()')+btn('Autre contrôle','examIntro()')+'</div>'+a.map(({id,given,correct},i)=>{let t=get(id),w=t.type==='write'
 return '<div class="hint '+(w?'':correct?'ok':'no')+'"><b>'+(i+1)+' · '+(w?'À comparer':correct?'Juste':'À revoir')+' · '+titles[id.split('-')[0]]+'</b><p>'+t.p+'</p>'+photos(t.img)+'<p>Ta réponse — '+esc(given)+'</p>'+(!w&&!correct?'<p>Correction — '+solution(t)+'</p>':'')+'<p>'+t.e+'</p>'+(w?t.criteria.map(c=>'<label class="check"><input type="checkbox">'+c+'</label>').join(''):'')+'</div>'}).join('')+'<h3>Carte des réponses</h3>'+mapHTML(true)+'<div class="actions">'+btn('Revenir aux stations','home()')+btn('Mon bilan','report()')+'</div>')}
